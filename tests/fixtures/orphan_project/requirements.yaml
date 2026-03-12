@@ -1,0 +1,4 @@
+requirements:
+  - id: FR-ONLY-001
+    title: Only requirement
+    description: "System MUST do something."

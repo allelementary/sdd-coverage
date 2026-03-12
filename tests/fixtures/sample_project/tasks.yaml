@@ -1,0 +1,13 @@
+tasks:
+  - id: TASK-001
+    requirementId: FR-AUTH-001
+    title: Implement JWT login handler
+    status: done
+  - id: TASK-002
+    requirementId: FR-AUTH-002
+    title: Build password reset email flow
+    status: in_progress
+  - id: TASK-003
+    requirementId: FR-DATA-001
+    title: CSV export endpoint
+    status: open

@@ -1,0 +1,10 @@
+requirements:
+  - id: FR-AUTH-001
+    title: User login
+    description: "System MUST authenticate users with email and password and return a signed JWT token."
+  - id: FR-AUTH-002
+    title: Password reset
+    description: "System MUST send a password reset email within 30 seconds of request."
+  - id: FR-DATA-001
+    title: Data export
+    description: "System MUST export user data in CSV format on request."

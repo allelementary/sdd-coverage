@@ -1,0 +1,70 @@
+requirements:
+  # YAML Parsing
+  - id: SCS-SCAN-001
+    title: Parse requirements.yaml
+    description: "Service MUST read requirements.yaml from the project root and validate that every entry contains id and title fields, returning a structured error with the expected path if the file is missing or malformed."
+
+  - id: SCS-SCAN-002
+    title: Parse tasks.yaml
+    description: "Service MUST read tasks.yaml from the project root and validate that every entry contains id, requirementId, title, and status fields; orphan tasks (referencing non-existent requirement IDs) MUST be flagged rather than rejected."
+
+  # Annotation Scanning
+  - id: SCS-SCAN-003
+    title: Scan @req annotations across languages
+    description: "Scanner MUST recursively find all @req annotations in .rs, .ts, .js, .py, .dart, and .go source files, parsing both single-line comment styles (// for Rust/TS/JS/Go/Dart, # for Python)."
+
+  - id: SCS-SCAN-004
+    title: Classify annotations as impl or test
+    description: "Scanner MUST classify each discovered @req annotation as impl or test based on file path: files matching test_*, *_test.*, or *.test.* patterns are classified as test; all others are classified as impl."
+
+  - id: SCS-SCAN-005
+    title: Detect orphan annotations
+    description: "Scanner MUST detect orphan annotations — @req references whose requirement ID does not exist in requirements.yaml — and report them separately without causing a scan failure."
+
+  # Coverage Calculation
+  - id: SCS-SCAN-006
+    title: Calculate per-requirement coverage status
+    description: "Service MUST compute per-requirement coverage: a requirement is covered when it has at least one impl and one test annotation, partial when it has impl annotations but no test annotations, and missing when it has no annotations at all."
+
+  - id: SCS-SCAN-007
+    title: Compute project-level coverage summary
+    description: "Service MUST compute a project-level summary containing total requirement count, counts of covered/partial/missing requirements, and an overall coverage percentage rounded to two decimal places."
+
+  # REST API Endpoints
+  - id: SCS-API-001
+    title: Health check endpoint
+    description: "Service MUST expose GET /healthcheck returning HTTP 200 with service name, version string, and current scan status so that load balancers and dashboards can verify liveness."
+
+  - id: SCS-API-002
+    title: Stats endpoint
+    description: "Service MUST expose GET /stats returning aggregate counts: requirements by type and status, annotation counts broken down by impl/test/orphan, task counts by status with orphan count, and overall coverage percentage."
+
+  - id: SCS-API-003
+    title: Requirements list endpoint
+    description: "Service MUST expose GET /requirements returning all requirements with support for filtering by type (?type=) and status (?status=missing|partial|covered) query parameters, and sorting via ?sort=id|title and ?order=asc|desc."
+
+  - id: SCS-API-004
+    title: Single requirement endpoint
+    description: "Service MUST expose GET /requirements/{requirementId} returning a single requirement with all linked annotations and tasks; it MUST return HTTP 404 with a descriptive error body when the ID does not exist."
+
+  - id: SCS-API-005
+    title: Annotations endpoint
+    description: "Service MUST expose GET /annotations returning all discovered @req annotations with support for filtering by ?type=impl|test and ?orphans=true query parameters."
+
+  - id: SCS-API-006
+    title: Tasks endpoint
+    description: "Service MUST expose GET /tasks returning all tasks from tasks.yaml with support for filtering by ?status=open|in_progress|done and ?orphans=true query parameters."
+
+  - id: SCS-API-007
+    title: Scan trigger and status endpoints
+    description: "Service MUST expose POST /scan to trigger a re-scan (returning HTTP 202 with status: scanning immediately) and GET /scan to return the current scan state so clients can poll for completion."
+
+  # Error Handling
+  - id: SCS-ERR-001
+    title: Graceful error handling and no panics
+    description: "Service MUST handle all error conditions — missing files, malformed YAML, empty source directories, and file permission errors — without panicking; missing files MUST return a clear error with the expected path, malformed YAML MUST include a line number, and permission errors MUST be logged as warnings while scanning continues."
+
+  # Self-Hosting
+  - id: SCS-SELF-001
+    title: Self-hosting via @req annotations
+    description: "Service source code MUST contain @req annotations referencing requirements defined in its own requirements.yaml, and running sdd-coverage scan --strict against the repository itself MUST pass without errors."

@@ -1,0 +1,5 @@
+tasks:
+  - id: TASK-001
+    requirementId: FR-AUTH-001
+    title: Implement JWT login handler
+    status: done
